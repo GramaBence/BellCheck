@@ -1,0 +1,6 @@
+Key,Id,English(en),Hungarian(hu),Spanish(es),Shared Comments
+boss.warning,910000000000000001,[Bell rings] Dodge left!,[Harangszó] Térj ki balra!,[Campanada] ¡Esquiva a la izquierda!,Sound cue
+hud.health,910000000000000002,Health: {0},Életerő: {0},Vida: {1},Keep number
+quest.reward,910000000000000003,"Well done, {name}!","Szép munka, {name}!",,Name
+boss.phase,910000000000000004,<b>Phase two</b>,<b>Második fázis,<b>Segunda fase</b>,Emphasis
+menu.resume,910000000000000005,Resume,Folytatás,Continuar,

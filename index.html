@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'"><title>BellCheck · Game localization</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:32px 5%;font:15px/1.5 system-ui;color:#162d31;background:#f6f7f3}header,.row,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.bar{justify-content:space-between}strong{font-size:22px;letter-spacing:-1px}small,label{color:#486164;font-size:13px}h1{font-size:clamp(28px,5vw,47px);letter-spacing:-.05em;line-height:1.08;margin:42px 0 12px}p{margin:8px 0 18px}button,select,input,textarea{font:inherit;border:1px solid #c8d6d3;background:white;color:inherit;border-radius:8px;padding:9px 13px;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#087568}.go{background:#086a5c;color:white;border-color:#086a5c}section,article{background:white;border:1px solid #dce4df;padding:18px;border-radius:14px;margin:12px 0}article{border-left:4px solid #db8631}code{font-size:14px;overflow-wrap:anywhere}textarea{width:100%;margin:5px 0;resize:vertical}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px;background:#f2f5f4;padding:10px;border-radius:8px}#summary{font-size:18px;font-weight:650}#err{color:#a53611}#targets label{display:inline-block;margin:4px 14px 0 0}input[type=checkbox]{accent-color:#086a5c}#limit{width:90px}#name{overflow-wrap:anywhere}#notice{color:#086a5c}#drop{border:dashed 1px #8faca4;background:#e6f2ec}footer{margin:28px 0;color:#52686a}h2{font-size:17px;margin:0}#list:empty{display:none}
+</style>
+<header><strong>◈ BellCheck</strong><small>Local processing · No uploads</small></header>
+<h1>Check your game translations.</h1><p>Find missing lines, broken placeholders and mismatched formatting before you ship.</p>
+<section id="drop"><div class="row"><button id="pick" class="go">Open CSV</button><input id="file" type="file" accept=".csv,.tsv,.txt" hidden><button id="demo">Try sample</button><small>or drop a UTF-8 CSV here</small></div></section>
+<div id="err" role="alert"></div><main hidden>
+<section><div class="bar"><h2 id="name"></h2><button id="undo">Undo last edit</button></div><p class="row"><label>Key <select id="key"></select></label><label>Source <select id="src"></select></label><label>Line limit <input type="number" min="0" max="10000" value="0" id="limit"></label><small>0 = off</small></p><small>Check these translations</small><div id="targets"></div></section>
+<div class="bar"><div id="summary" aria-live="polite"></div><div class="row"><button id="report">Issues JSON</button><button class="go" id="save">Export CSV</button></div></div>
+<p id="notice"></p><div id="list"></div><button hidden id="more">Show more</button></main>
+<footer>Supports Unity-style CSV tables and simple language columns. Checks structure only. Review translations in context before importing.</footer>
+<script src="check.js"></script><script>
+const $=id=>document.getElementById(id),main=document.querySelector('main');
+let table,report,undo=[],max=40,selected=[];
+const sample="Key,Id,English(en),Hungarian(hu),Spanish(es),Shared Comments\nboss.warning,910000000000000001,[Bell rings] Dodge left!,[Harangsz\u00f3] T\u00e9rj ki balra!,[Campanada] \u00a1Esquiva a la izquierda!,Sound cue\nhud.health,910000000000000002,Health: {0},\u00c9leter\u0151: {0},Vida: {1},Keep number\nquest.reward,910000000000000003,\"Well done, {name}!\",\"Sz\u00e9p munka, {name}!\",,Name\nboss.phase,910000000000000004,<b>Phase two</b>,<b>M\u00e1sodik f\u00e1zis,<b>Segunda fase</b>,Emphasis\nmenu.resume,910000000000000005,Resume,Folytat\u00e1s,Continuar,\n";
+function el(tag,text){let e=document.createElement(tag);e.textContent=text;return e}
+function load(s,name){
+ try{const t=parseCSV(s);if(undo.length&&!confirm('Replace the current table and discard edits?'))return;
+ table=t;undo=[];max=40;main.hidden=false;$('name').textContent=name;
+ const d=defaults(t.h);
+ for(let id of ['key','src']){let sel=$(id);sel.replaceChildren();t.h.forEach((v,i)=>sel.add(new Option(v,i)));sel.value=d[id]??(id==='src'?1:0)}
+ selected=d.targets;columns();$('notice').textContent='';run()}catch(e){$('err').textContent=e.message}
+}
+function columns(){
+ const out=$('targets');out.replaceChildren();
+ table.h.forEach((v,i)=>{if(i==+$('src').value||i==+$('key').value)return;
+ let l=el('label',''),c=document.createElement('input');c.type='checkbox';c.checked=selected.includes(i);c.value=i;c.onchange=run;l.append(c,' '+v);out.append(l)});
+}
+for(let id of ['src','key'])$(id).onchange=()=>{selected=table.h.map((x,i)=>/comment|^id$|^key$|^notes?$/i.test(x)?-1:i);columns();run()};
+function run(){
+ $('err').textContent='';$('list').replaceChildren();$('more').hidden=true;$('undo').disabled=!undo.length;
+ selected=Array.from(document.querySelectorAll('#targets input:checked'),x=>+x.value);
+ try{report=audit(table,{src:+$('src').value,key:+$('key').value,targets:selected},+$('limit').value)}
+ catch(e){$('err').textContent=e.message;$('summary').textContent='';$('report').disabled=true;return}
+ $('report').disabled=false;
+ $('summary').textContent=report.issues.length+' issues · '+report.filled+'/'+report.total+' translations filled';
+ for(let issue of report.issues.slice(0,max)){
+ const r=table.rows[issue.record-1],a=el('article',''),box=el('textarea',''),apply=el('button','Apply edit');
+ box.value=r[issue.col];box.setAttribute('aria-label',issue.column+' record '+issue.record);
+ a.append(el('small','Record '+issue.record+'   /   '+issue.column),el('h2',issue.key||'(empty key)'),el('p',issue.message),el('small','Source'),el('pre',r[+$('src').value]),el('small',issue.column),box,apply);
+ apply.onclick=()=>{if(box.value===r[issue.col])return;undo.push([r,issue.col,r[issue.col]]);r[issue.col]=box.value;$('notice').textContent='Edit applied locally. Export CSV to keep your changes.';run()};
+ $('list').append(a)}
+ $('more').hidden=report.issues.length<=max;
+}
+$('more').onclick=()=>{max+=40;run()};$('limit').onchange=run;
+$('undo').onclick=()=>{let [r,i,v]=undo.pop();r[i]=v;$('notice').textContent='Last edit undone.';run()};
+$('demo').onclick=()=>load(sample,'Sample · three intentional mistakes');
+$('pick').onclick=()=>$('file').click();
+async function read(f){if(!f)return;try{if(f.size>10000000)throw Error('Choose a file smaller than 10 MB.');load(new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer()),f.name)}catch(e){$('err').textContent=e.message}}
+$('file').onchange=e=>{read(e.target.files[0]);e.target.value=''};
+$('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=e=>{e.preventDefault();read(e.dataTransfer.files[0])};
+function download(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+$('report').onclick=()=>download('bellcheck.json',JSON.stringify(report,null,2));
+$('save').onclick=()=>download(table.sep==='\t'?'checked.tsv':'checked.csv',encodeCSV(table.rows,table.sep));
+</script></html>
