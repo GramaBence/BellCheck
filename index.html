@@ -1,10 +1,64 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'"><title>BellCheck · Game localization</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:32px 5%;font:15px/1.5 system-ui;color:#162d31;background:#f6f7f3}header,.row,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.bar{justify-content:space-between}strong{font-size:22px;letter-spacing:-1px}small,label{color:#486164;font-size:13px}h1{font-size:clamp(28px,5vw,47px);letter-spacing:-.05em;line-height:1.08;margin:42px 0 12px}p{margin:8px 0 18px}button,select,input,textarea{font:inherit;border:1px solid #c8d6d3;background:white;color:inherit;border-radius:8px;padding:9px 13px;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#087568}.go{background:#086a5c;color:white;border-color:#086a5c}section,article{background:white;border:1px solid #dce4df;padding:18px;border-radius:14px;margin:12px 0}article{border-left:4px solid #db8631}code{font-size:14px;overflow-wrap:anywhere}textarea{width:100%;margin:5px 0;resize:vertical}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px;background:#f2f5f4;padding:10px;border-radius:8px}#summary{font-size:18px;font-weight:650}#err{color:#a53611}#targets label{display:inline-block;margin:4px 14px 0 0}input[type=checkbox]{accent-color:#086a5c}#limit{width:90px}#name{overflow-wrap:anywhere}#notice{color:#086a5c}#drop{border:dashed 1px #8faca4;background:#e6f2ec}footer{margin:28px 0;color:#52686a}h2{font-size:17px;margin:0}#list:empty{display:none}
+*{box-sizing:border-box}
+:root{--ink:#172e32;--teal:#006956;--line:#cbd2c9;--paper:#f7f6ef;--rust:#9c3815;accent-color:var(--teal)}
+body{margin:auto;width:min(1060px,91%);color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header,.bar,.row,#targets,header strong{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header{padding:21px 0;border-bottom:2px solid}
+header strong{font-size:23px;letter-spacing:-1px}
+svg{width:32px;color:var(--teal)}
+small,footer,article h2,.proof{font:14px/1.5 ui-monospace,Menlo,monospace}
+small,footer{color:#455c59}
+#drop{padding:clamp(48px,10vw,128px) 0;display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center}
+h1{font:normal clamp(48px,6.1vw,80px)/1 Georgia,serif;letter-spacing:-.05em;margin:0}
+.intro p{max-width:440px;margin:22px 0 30px;font-size:18px}
+.proof{background:#fffef9;border:1px solid var(--line);border-top:4px solid var(--teal);padding:24px;box-shadow:5px 5px #e1e4da}
+.proof div{padding:16px 0;border-bottom:1px solid var(--line);font-size:17px}
+.proof small{display:block;margin-bottom:6px}
+.proof p{color:var(--rust);margin-bottom:0}
+mark{background:#ffe0cb;color:var(--rust);padding:2px}
+b{color:var(--teal)}
+button,select,input,textarea{font:inherit;color:inherit;background:#fffef9;border:1px solid #879692;border-radius:4px;padding:8px;max-width:100%}
+button{padding:10px 16px;cursor:pointer;font-weight:600}
+.go,article button{background:var(--teal);color:white;border-color:var(--teal)}
+button:hover:enabled{background:var(--ink);color:white}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #235bb1;outline-offset:3px}
+body:has(main:not([hidden])) #drop{display:block;padding:18px 0}
+body:has(main:not([hidden])) :is(.intro,.proof){display:none}
+main section,article{background:#fffef9;border:1px solid var(--line);padding:20px;margin-bottom:18px}
+h2{font-size:19px;margin:0}
+label{max-width:100%;font-size:15px}
+#limit{width:6em}
+#targets{margin-top:8px}
+#summary{font-size:19px;font-weight:600}
+#err,article p{color:var(--rust);font-weight:600}
+#notice{color:var(--teal)}
+article{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}
+article>:nth-child(-n+3){grid-column:1/-1}
+article p{margin:0 0 10px}
+article h2{font-weight:bold;font-size:17px}
+article>:nth-child(6){grid-area:4/2}
+pre,textarea{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;min-height:84px;font:16px/1.5 system-ui;padding:12px}
+pre{background:#f0f2eb}
+textarea{width:100%;resize:vertical;border-color:var(--teal)}
+article button{grid-column:2;justify-self:end}
+footer{border-top:1px solid var(--line);padding:20px 0 36px}
+@media(max-width:760px){
+#drop,article{grid-template-columns:minmax(0,1fr)}
+article>:nth-child(6),article button{grid-area:auto}
+header{gap:4px}header small{font-size:12px}
+.proof,article,main section{padding:16px}
+}
 </style>
-<header><strong>◈ BellCheck</strong><small>Local processing · No uploads</small></header>
-<h1>Check your game translations.</h1><p>Find missing lines, broken placeholders and mismatched formatting before you ship.</p>
-<section id="drop"><div class="row"><button id="pick" class="go">Open CSV</button><input id="file" type="file" accept=".csv,.tsv,.txt" hidden><button id="demo">Try sample</button><small>or drop a UTF-8 CSV here</small></div></section>
+<header><strong><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M7 1h2v2h2v1h1v2h1v5h2v2H1v-2h2V6h1V4h1V3h2zM6 14h4v1H6z"/><path fill="#f7f6ef" d="M5 6h2v4H5z"/></svg>BellCheck</strong><small>Local only · No uploads</small></header>
+<section id="drop"><div><div class="intro"><h1>Check your game<br>translations.</h1><p>Catch missing lines, broken placeholders and formatting errors. Fix them here and export a clean CSV.</p></div>
+<div class="row"><button id="pick" class="go">Open CSV</button><input id="file" type="file" accept=".csv,.tsv,.txt" hidden><button id="demo">Try sample</button><small>or drop a CSV here</small></div></div>
+<aside class="proof" aria-label="Example issue"><b>hud.health</b> / example
+<div><small>English · source</small>Health: <b>{0}</b></div>
+<div><small>Spanish · translation</small>Vida: <mark>{1}</mark></div>
+<p>Replace {1} with {0} to match the source.</p></aside></section>
 <div id="err" role="alert"></div><main hidden>
 <section><div class="bar"><h2 id="name"></h2><button id="undo">Undo last edit</button></div><p class="row"><label>Key <select id="key"></select></label><label>Source <select id="src"></select></label><label>Line limit <input type="number" min="0" max="10000" value="0" id="limit"></label><small>0 = off</small></p><small>Check these translations</small><div id="targets"></div></section>
 <div class="bar"><div id="summary" aria-live="polite"></div><div class="row"><button id="report">Issues JSON</button><button class="go" id="save">Export CSV</button></div></div>
